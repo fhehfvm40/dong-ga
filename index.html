@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027년 동계수련회 사전접수 | 광주봉선교회</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.22);
+      margin-bottom: 18px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      font-size: 0.92rem;
+      opacity: 0.9;
+    }
+    .deadline-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hero-meta {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .manager-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+    .manager-box label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .manager-box input {
+      background: #fff;
+      color: var(--text);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.92rem;
+      width: 170px;
+      outline: none;
+    }
+    .account-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      flex-wrap: wrap;
+    }
+    .btn-copy-sm {
+      background: #fff;
+      color: #1e3a8a;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-copy-sm:hover { background: #e0e7ff; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Summary Grid */
+    .summary-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-box.highlight {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+    }
+    .stat-box.money {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .stat-box.highlight .stat-value { color: var(--primary); }
+    .stat-box.money .stat-value { color: var(--success); }
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .group-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .group-chip {
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .group-chip strong { color: var(--primary); }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .field input[type="text"],
+    .field input[type="tel"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .cat-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .cat-group-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fafcff;
+    }
+    .cat-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #1e293b;
+    }
+    .fee-tag {
+      font-size: 0.75rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .cat-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .cat-btn {
+      padding: 8px 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+      transition: all 0.12s;
+    }
+    .cat-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .cat-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .quick-tag {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: #475569;
+    }
+    .quick-tag:hover { background: #e2e8f0; }
+
+    .guardian-alert {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 12px;
+      background: var(--warning-soft);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .guardian-alert.show { display: block; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-outline { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-danger-outline { background: #fff; border-color: #fecaca; color: var(--danger); }
+    .btn-danger-outline:hover { background: var(--danger-soft); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 7px; }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .search-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-filter input,
+    .search-filter select {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      background: #fff;
+      outline: none;
+    }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+    thead th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: none; }
+    .empty-row td {
+      padding: 36px 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .badge-cat {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Detail summary table */
+    .detail-table {
+      min-width: 680px;
+      font-size: 0.82rem;
+    }
+    .detail-table th, .detail-table td {
+      padding: 7px 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Guide Accordion */
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+    .guide-list li { margin-bottom: 8px; }
+    .guide-note {
+      background: #fff7ed;
+      border-left: 4px solid #ea580c;
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      font-weight: 600;
+      color: #9a3412;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Print */
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; margin-bottom: 14px; }
+      .hero {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #000;
+        box-shadow: none;
+        padding: 12px;
+      }
+      .manager-box, .account-pill, .deadline-badge {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #cbd5e1;
+      }
+      .manager-box input { border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 상단 헤더 -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>2027년 동계수련회 사전접수</h1>
+          <div class="hero-sub">광주봉선교회 인터넷 사전접수 활용 앱</div>
+        </div>
+        <div class="deadline-badge">※ 사전접수 마감: 12월 13일(주일)까지</div>
+      </div>
+      <div class="hero-meta">
+        <div class="manager-box">
+          <label for="managerInput">담당자(구역장) :</label>
+          <input type="text" id="managerInput" placeholder="예: 홍길동 (1구역)" />
+        </div>
+        <div class="account-pill">
+          <span>입금계좌: <strong>신협 131-009-692640 광주봉선교회</strong></span>
+          <button type="button" class="btn-copy-sm no-print" onclick="copyAccount()">계좌 복사</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 실시간 집계 요약 -->
+    <section class="card">
+      <div class="card-title">
+        <span>실시간 접수 현황</span>
+        <span style="font-size:0.82rem; color:var(--muted); font-weight:500;">입력 시 자동 계산됩니다</span>
+      </div>
+      <div class="summary-top">
+        <div class="stat-box highlight">
+          <div class="stat-label">총 접수 인원</div>
+          <div class="stat-value" id="totalCount">0명</div>
+          <div class="stat-sub">전체 등록 인원</div>
+        </div>
+        <div class="stat-box money">
+          <div class="stat-label">총 접수 금액</div>
+          <div class="stat-value" id="totalAmount">0원</div>
+          <div class="stat-sub" id="totalManwon">0만원 (구역별 취합 입금)</div>
+        </div>
+      </div>
+      <div class="group-chips" id="groupChips"></div>
+    </section>
+
+    <!-- 접수자 등록 폼 -->
+    <section class="card no-print" id="formCard">
+      <div class="card-title">
+        <span id="formTitle">접수자 추가</span>
+        <button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">수정 취소</button>
+      </div>
+      <form id="entryForm" onsubmit="handleSubmit(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label for="nameInput">이름 <span style="color:var(--danger);">*</span></label>
+            <input type="text" id="nameInput" placeholder="성명을 입력하세요" required />
+          </div>
+
+          <div class="field">
+            <label for="serviceInput">타봉사 참여 (중고교사, 농인 등)</label>
+            <input type="text" id="serviceInput" placeholder="해당 시 입력 (예: 중고, 농인)" />
+            <div class="quick-tags">
+              <button type="button" class="quick-tag" onclick="setServiceTag('중고')">+ 중고(중고등부 교사)</button>
+              <button type="button" class="quick-tag" onclick="setServiceTag('농인')">+ 농인</button>
+              <button type="button" class="quick-tag" onclick="setServiceTag('')">지우기</button>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label>접수 구분 및 접수비 선택 <span style="color:var(--danger);">*</span></label>
+            <div class="cat-groups" id="categorySelector"></div>
+            <div class="guardian-alert" id="guardianAlert">
+              안내: 취학 어린이 및 보호자가 필요한 노약자는 아래 보호자 성명과 연락처를 함께 기입해 주세요.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="guardianNameInput">보호자 성명 (노약자·취학 어린이)</label>
+            <input type="text" id="guardianNameInput" placeholder="필요 시 보호자 성명" />
+          </div>
+
+          <div class="field">
+            <label for="guardianPhoneInput">보호자 연락처</label>
+            <input type="tel" id="guardianPhoneInput" placeholder="예: 010-1234-5678" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">+ 명단에 추가</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 명단 목록 및 내보내기 -->
+    <section class="card">
+      <div class="toolbar no-print">
+        <div class="search-filter">
+          <input type="text" id="searchInput" placeholder="이름·보호자·타봉사 검색" oninput="renderTable()" />
+          <select id="filterGroup" onchange="renderTable()">
+            <option value="">전체 구분</option>
+            <option value="성인">성인 (4만원)</option>
+            <option value="청년회">청년회 (4만원)</option>
+            <option value="은빛장년">은빛장년 (3만원)</option>
+            <option value="대학생">대학생 (3만원)</option>
+            <option value="취학">취학 (2만원)</option>
+          </select>
+        </div>
+        <div class="action-bar">
+          <label class="btn btn-outline" style="cursor:pointer;">
+            파일 불러오기
+            <input type="file" id="importFile" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImport(event)" />
+          </label>
+          <button type="button" class="btn btn-outline" onclick="copyTextSummary()">카톡/문자 요약 복사</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">인쇄</button>
+          <button type="button" class="btn btn-success" onclick="exportExcel()">엑셀(.xlsx) 저장</button>
+          <button type="button" class="btn btn-danger-outline" onclick="clearAll()">전체 초기화</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52px;">번호</th>
+              <th>이름</th>
+              <th>구분</th>
+              <th>접수비</th>
+              <th>보호자 성명</th>
+              <th>보호자 연락처</th>
+              <th>타봉사참여</th>
+              <th class="no-print" style="width:120px;">관리</th>
+            </tr>
+          </thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 원본 양식 기준 항목별 집계표 -->
+      <div style="margin-top:18px;">
+        <div style="font-size:0.9rem; font-weight:700; margin-bottom:8px;">항목별 집계표 (원본 엑셀 양식 기준)</div>
+        <div class="table-wrap">
+          <table class="detail-table" id="detailSummaryTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 접수 방법 안내 -->
+    <section class="card no-print">
+      <div class="card-title">
+        <span>2027년도 동계수련회 접수방법 안내</span>
+      </div>
+      <div class="guide-note">
+        ※ 사전접수 마감일 : 12월 13일(주일)까지 마감해 주시기 바랍니다.
+      </div>
+      <ol class="guide-list">
+        <li>
+          청년(대학생 포함)은 청년회 동계수련회에, 중고등부 학생은 중고등부 동계수련회에 별도로 접수합니다.<br />
+          · 성인 및 초등부(교사 포함) - 각 구역장님<br />
+          · 청년, 대학생(교사 포함) - 전승표 형제<br />
+          · 중고등부 학생 - 정현욱 형제
+        </li>
+        <li>
+          중고등부 동계수련회에 참석하는 교사는 성인 및 청년 동계수련회로만 접수합니다.<br />
+          (단, <strong>타봉사참여</strong>란에 <strong>중고</strong>라고 써주셔야 중고등부 동계수련회 시 숙소가 배정됩니다.)
+        </li>
+        <li>
+          접수비는 봉사회/어머니회/청년회는 <strong>40,000원</strong>, 은빛장년회/대학생/중고등부는 <strong>30,000원</strong>, 취학어린이는 <strong>20,000원</strong>입니다. (청년회, 중고등부는 차비 별도)
+        </li>
+        <li>보호자가 필요한 노약자, 취학 어린이는 보호자 성명 및 연락처를 기입하여 주십시오.</li>
+        <li>어린이를 위한 별도의 프로그램은 없습니다.</li>
+        <li>
+          개인별 입금은 받지 않습니다. 구역별로 취합하여 입금해 주세요.<br />
+          (수련회 계좌번호 : <strong>신협 131-009-692640 광주봉선교회</strong>)
+        </li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'adult_m', group: '성인', sub: '봉사회', fee: 40000 },
+      { id: 'adult_f', group: '성인', sub: '어머니', fee: 40000 },
+      { id: 'youth_m', group: '청년회', sub: '봉사회', fee: 40000 },
+      { id: 'youth_f', group: '청년회', sub: '어머니', fee: 40000 },
+      { id: 'silver_m', group: '은빛장년', sub: '남', fee: 30000 },
+      { id: 'silver_f', group: '은빛장년', sub: '여', fee: 30000 },
+      { id: 'univ_m', group: '대학생', sub: '남', fee: 30000 },
+      { id: 'univ_f', group: '대학생', sub: '여', fee: 30000 },
+      { id: 'elem_m', group: '취학', sub: '남', fee: 20000 },
+      { id: 'elem_f', group: '취학', sub: '여', fee: 20000 },
+    ];
+
+    const GROUPS = [
+      { name: '성인', feeLabel: '4만원', subs: ['adult_m', 'adult_f'] },
+      { name: '청년회', feeLabel: '4만원', subs: ['youth_m', 'youth_f'] },
+      { name: '은빛장년', feeLabel: '3만원', subs: ['silver_m', 'silver_f'] },
+      { name: '대학생', feeLabel: '3만원', subs: ['univ_m', 'univ_f'] },
+      { name: '취학', feeLabel: '2만원', subs: ['elem_m', 'elem_f'] },
+    ];
+
+    const STORAGE_KEY = 'winter_retreat_2027_data_v1';
+
+    let state = {
+      manager: '',
+      entries: []
+    };
+    let selectedCategoryId = 'adult_m';
+    let editingId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.entries)) {
+            state = parsed;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      document.getElementById('managerInput').value = state.manager || '';
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    document.getElementById('managerInput').addEventListener('input', (e) => {
+      state.manager = e.target.value;
+      saveState();
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg);
+      }
+    }
+
+    function copyAccount() {
+      copyText('신협 131-009-692640 광주봉선교회', '계좌번호가 복사되었습니다.');
+    }
+
+    function renderCategorySelector() {
+      const container = document.getElementById('categorySelector');
+      container.innerHTML = GROUPS.map(g => {
+        const btns = g.subs.map(id => {
+          const cat = CATEGORIES.find(c => c.id === id);
+          const active = selectedCategoryId === cat.id ? 'active' : '';
+          return `<button type="button" class="cat-btn ${active}" onclick="selectCategory('${cat.id}')">${cat.sub}</button>`;
+        }).join('');
+        return `
+          <div class="cat-group-box">
+            <div class="cat-group-header">
+              <span>${g.name}</span>
+              <span class="fee-tag">${g.feeLabel}</span>
+            </div>
+            <div class="cat-btn-row">${btns}</div>
+          </div>
+        `;
+      }).join('');
+
+      const alertEl = document.getElementById('guardianAlert');
+      if (selectedCategoryId.startsWith('elem_') || selectedCategoryId.startsWith('silver_')) {
+        alertEl.classList.add('show');
+      } else {
+        alertEl.classList.remove('show');
+      }
+    }
+
+    function selectCategory(id) {
+      selectedCategoryId = id;
+      renderCategorySelector();
+    }
+
+    function setServiceTag(tag) {
+      document.getElementById('serviceInput').value = tag;
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('nameInput').value.trim();
+      if (!name) return;
+
+      const guardianName = document.getElementById('guardianNameInput').value.trim();
+      const guardianPhone = document.getElementById('guardianPhoneInput').value.trim();
+      const service = document.getElementById('serviceInput').value.trim();
+
+      if (editingId) {
+        const idx = state.entries.findIndex(item => item.id === editingId);
+        if (idx !== -1) {
+          state.entries[idx] = {
+            ...state.entries[idx],
+            name,
+            categoryId: selectedCategoryId,
+            guardianName,
+            guardianPhone,
+            service
+          };
+          showToast(`'${name}' 정보를 수정했습니다.`);
+        }
+        cancelEdit();
+      } else {
+        state.entries.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name,
+          categoryId: selectedCategoryId,
+          guardianName,
+          guardianPhone,
+          service
+        });
+        showToast(`'${name}' 명단에 추가되었습니다.`);
+        document.getElementById('nameInput').value = '';
+        document.getElementById('guardianNameInput').value = '';
+        document.getElementById('guardianPhoneInput').value = '';
+        document.getElementById('serviceInput').value = '';
+        document.getElementById('nameInput').focus();
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function startEdit(id) {
+      const item = state.entries.find(e => e.id === id);
+      if (!item) return;
+      editingId = id;
+      document.getElementById('nameInput').value = item.name;
+      document.getElementById('guardianNameInput').value = item.guardianName || '';
+      document.getElementById('guardianPhoneInput').value = item.guardianPhone || '';
+      document.getElementById('serviceInput').value = item.service || '';
+      selectedCategoryId = item.categoryId;
+      renderCategorySelector();
+
+      document.getElementById('formTitle').textContent = `접수자 수정 (${item.name})`;
+      document.getElementById('submitBtn').textContent = '수정 완료';
+      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('formTitle').textContent = '접수자 추가';
+      document.getElementById('submitBtn').textContent = '+ 명단에 추가';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      document.getElementById('entryForm').reset();
+    }
+
+    function deleteEntry(id) {
+      const item = state.entries.find(e => e.id === id);
+      if (!item) return;
+      if (!confirm(`'${item.name}' 님을 명단에서 삭제할까요?`)) return;
+      state.entries = state.entries.filter(e => e.id !== id);
+      if (editingId === id) cancelEdit();
+      saveState();
+      renderAll();
+      showToast('삭제되었습니다.');
+    }
+
+    function clearAll() {
+      if (state.entries.length === 0 && !state.manager) return;
+      if (!confirm('입력된 모든 명단과 담당자 정보를 초기화할까요?')) return;
+      state = { manager: '', entries: [] };
+      document.getElementById('managerInput').value = '';
+      cancelEdit();
+      saveState();
+      renderAll();
+      showToast('전체 초기화되었습니다.');
+    }
+
+    function getCategory(id) {
+      return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+    }
+
+    function computeStats() {
+      const counts = {};
+      const amounts = {};
+      CATEGORIES.forEach(c => {
+        counts[c.id] = 0;
+        amounts[c.id] = 0;
+      });
+      let totalCount = 0;
+      let totalAmount = 0;
+
+      state.entries.forEach(e => {
+        const cat = getCategory(e.categoryId);
+        counts[cat.id]++;
+        amounts[cat.id] += cat.fee;
+        totalCount++;
+        totalAmount += cat.fee;
+      });
+
+      const groupCounts = {};
+      GROUPS.forEach(g => {
+        groupCounts[g.name] = g.subs.reduce((acc, subId) => acc + counts[subId], 0);
+      });
+
+      return { counts, amounts, totalCount, totalAmount, groupCounts };
+    }
+
+    function renderSummary() {
+      const { counts, amounts, totalCount, totalAmount, groupCounts } = computeStats();
+      document.getElementById('totalCount').textContent = `${totalCount}명`;
+      document.getElementById('totalAmount').textContent = `${totalAmount.toLocaleString()}원`;
+      document.getElementById('totalManwon').textContent = `${(totalAmount / 10000).toLocaleString()}만원 (구역별 취합 입금)`;
+
+      document.getElementById('groupChips').innerHTML = GROUPS.map(g =>
+        `<div class="group-chip">${g.name}: <strong>${groupCounts[g.name]}명</strong></div>`
+      ).join('');
+
+      const detailTable = document.getElementById('detailSummaryTable');
+      detailTable.innerHTML = `
+        <thead>
+          <tr>
+            <th rowspan="2">항목</th>
+            <th colspan="2">성인 (4만원)</th>
+            <th colspan="2">청년회 (4만원)</th>
+            <th colspan="2">은빛장년 (3만원)</th>
+            <th colspan="2">대학생 (3만원)</th>
+            <th colspan="2">취학 (2만원)</th>
+            <th rowspan="2">합계</th>
+          </tr>
+          <tr>
+            <th>봉사회</th><th>어머니</th>
+            <th>봉사회</th><th>어머니</th>
+            <th>남</th><th>여</th>
+            <th>남</th><th>여</th>
+            <th>남</th><th>여</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>항목별 인원(명)</th>
+            ${CATEGORIES.map(c => `<td>${counts[c.id]}</td>`).join('')}
+            <td><strong>${totalCount}명</strong></td>
+          </tr>
+          <tr>
+            <th>항목별 총액(만원)</th>
+            ${CATEGORIES.map(c => `<td>${amounts[c.id] / 10000}</td>`).join('')}
+            <td><strong>${(totalAmount / 10000).toLocaleString()}만원</strong></td>
+          </tr>
+          <tr>
+            <th>전체 인원(명)</th>
+            ${GROUPS.map(g => `<td colspan="2"><strong>${groupCounts[g.name]}</strong></td>`).join('')}
+            <td><strong>${totalCount}명</strong></td>
+          </tr>
+        </tbody>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTable() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filterGroup = document.getElementById('filterGroup').value;
+
+      const filtered = state.entries.map((e, i) => ({ ...e, num: i + 1 })).filter(e => {
+        const cat = getCategory(e.categoryId);
+        if (filterGroup && cat.group !== filterGroup) return false;
+        if (!keyword) return true;
+        return (
+          e.name.toLowerCase().includes(keyword) ||
+          (e.guardianName || '').toLowerCase().includes(keyword) ||
+          (e.service || '').toLowerCase().includes(keyword) ||
+          cat.group.toLowerCase().includes(keyword) ||
+          cat.sub.toLowerCase().includes(keyword)
+        );
+      });
+
+      const tbody = document.getElementById('listBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="8">등록된 접수자가 없습니다. 위 입력창에서 명단을 추가해 주세요.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(e => {
+        const cat = getCategory(e.categoryId);
+        return `
+          <tr>
+            <td>${e.num}</td>
+            <td><strong>${escapeHtml(e.name)}</strong></td>
+            <td><span class="badge-cat">${cat.group} · ${cat.sub}</span></td>
+            <td>${cat.fee.toLocaleString()}원</td>
+            <td>${escapeHtml(e.guardianName) || '-'}</td>
+            <td>${escapeHtml(e.guardianPhone) || '-'}</td>
+            <td>${escapeHtml(e.service) || '-'}</td>
+            <td class="no-print">
+              <button type="button" class="btn btn-outline btn-sm" onclick="startEdit('${e.id}')">수정</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteEntry('${e.id}')">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderTable();
+    }
+
+    function copyTextSummary() {
+      const { totalCount, totalAmount, groupCounts } = computeStats();
+      const manager = state.manager ? state.manager : '(미입력)';
+      const lines = [
+        `[2027년 동계수련회 사전접수]`,
+        `담당자: ${manager}`,
+        `총 인원: ${totalCount}명`,
+        `총 금액: ${totalAmount.toLocaleString()}원 (${totalAmount / 10000}만원)`,
+        `- 성인: ${groupCounts['성인']}명 / 청년회: ${groupCounts['청년회']}명 / 은빛장년: ${groupCounts['은빛장년']}명 / 대학생: ${groupCounts['대학생']}명 / 취학: ${groupCounts['취학']}명`,
+        ``,
+        `[명단]`
+      ];
+      state.entries.forEach((e, idx) => {
+        const cat = getCategory(e.categoryId);
+        const extra = [
+          e.guardianName ? `보호자:${e.guardianName}${e.guardianPhone ? '(' + e.guardianPhone + ')' : ''}` : '',
+          e.service ? `타봉사:${e.service}` : ''
+        ].filter(Boolean).join(', ');
+        lines.push(`${idx + 1}. ${e.name} [${cat.group}-${cat.sub}] ${cat.fee.toLocaleString()}원${extra ? ' (' + extra + ')' : ''}`);
+      });
+      lines.push('', '입금계좌: 신협 131-009-692640 광주봉선교회');
+      copyText(lines.join('\n'), '카톡/문자용 요약이 복사되었습니다.');
+    }
+
+    async function exportExcel() {
+      const { counts, amounts, totalCount, totalAmount, groupCounts } = computeStats();
+      const rowCount = Math.max(30, state.entries.length);
+      const fileName = `2027년_동계수련회_사전접수_${state.manager ? state.manager.replace(/[\\/:*?"<>|]/g, '') : '명단'}`;
+
+      const guideLines = [
+        '※ 사전접수 마감일 : 12월 13일(주일)까지 \n   마감해 주시기 바랍니다.',
+        '1. 청년(대학생 포함)은 청년회 동계수련회에 중고등부\n   학생은 중고등부 동계수련회에 별도로 접수합니다.\n   성인및초등부(교사포함) - 각 구역장님\n   청년,대학생(교사포함) - 전승표 형제\n   중고등부 학생 - 정현욱 형제',
+        '2. 중고등부 동계수련회에 참석하는 교사는 성인 및 청년\n   동계수련회로만 접수합니다. \n   (단, 타교회 봉사에 중고라고 써주셔야 중고등부\n    동계수련회 시 숙소가 배정됩니다.)',
+        '3. 접수비는 봉사회/어머니회/청년회는 40,000원, \n   은빛장년회/대학생/중고등부는 30,000원, \n   취학어린이는  20,000원입니다. \n   (청년회, 중고등부는 차비별도입니다.)',
+        '4. 보호자가 필요한 노약자, 취학 어린이는 보호자 이름 \n   및 연락처를 기입하여 주십시오.',
+        '5. 어린이를 위한 별도의 프로그램은 없습니다.',
+        '6. 개인별 입금은 받지 않습니다. \n   구역별로 취합하여 입금해 주세요\n   (수련회 계좌번호 : 신협 131-009-692640 광주봉선교회)'
+      ];
+
+      if (typeof ExcelJS !== 'undefined') {
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('사전접수');
+
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FF334155' } },
+          left: { style: 'thin', color: { argb: 'FF334155' } },
+          bottom: { style: 'thin', color: { argb: 'FF334155' } },
+          right: { style: 'thin', color: { argb: 'FF334155' } }
+        };
+        const baseFont = { name: '맑은 고딕', size: 10, color: { argb: 'FF0F172A' } };
+        const headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+        const summaryFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        const centerAlign = { horizontal: 'center', vertical: 'middle', wrapText: true };
+
+        ws.columns = [
+          { width: 6 }, { width: 12 },
+          { width: 8 }, { width: 8 }, { width: 8 }, { width: 8 },
+          { width: 8 }, { width: 8 }, { width: 8 }, { width: 8 },
+          { width: 8 }, { width: 8 },
+          { width: 11 }, { width: 15 }, { width: 20 }
+        ];
+
+        // 1행: 제목
+        ws.getCell('A1').value = '2027년 동계수련회 인터넷 사전접수 활용 양식';
+        ws.mergeCells('A1:O1');
+        ws.getCell('A1').font = { name: '맑은 고딕', size: 16, bold: true };
+        ws.getCell('A1').alignment = centerAlign;
+        ws.getRow(1).height = 34;
+
+        // 4행: 담당자
+        ws.getCell('K4').value = '담당자 :';
+        ws.getCell('K4').font = { ...baseFont, bold: true };
+        ws.getCell('K4').alignment = { horizontal: 'right', vertical: 'middle' };
+        ws.mergeCells('L4:O4');
+        ws.getCell('L4').value = state.manager || '';
+        ws.getCell('L4').font = { ...baseFont, bold: true };
+        ws.getCell('L4').alignment = { horizontal: 'center', vertical: 'middle' };
+        for (let c = 12; c <= 15; c++) {
+          ws.getRow(4).getCell(c).border = { bottom: { style: 'thin', color: { argb: 'FF334155' } } };
+        }
+        ws.getRow(4).height = 22;
+
+        // 5~7행: 3단 헤더
+        ws.getRow(5).values = ['번호', '이름', '￦40,000', '', '￦40,000', '', '￦30,000', '', '￦30,000', '', '￦20,000', '', '보호자', '', '타봉사참여\n(중고교사,농인등)'];
+        ws.getRow(6).values = ['', '', '성인', '', '청년회', '', '은빛장년', '', '대학생', '', '취학', '', '', '', ''];
+        ws.getRow(7).values = ['', '', '봉사회', '어머니', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '성명', '연락처', ''];
+
+        ws.mergeCells('A5:A7');
+        ws.mergeCells('B5:B7');
+        ws.mergeCells('C5:D5');
+        ws.mergeCells('E5:F5');
+        ws.mergeCells('G5:H5');
+        ws.mergeCells('I5:J5');
+        ws.mergeCells('K5:L5');
+        ws.mergeCells('M5:N6');
+        ws.mergeCells('O5:O7');
+        ws.mergeCells('C6:D6');
+        ws.mergeCells('E6:F6');
+        ws.mergeCells('G6:H6');
+        ws.mergeCells('I6:J6');
+        ws.mergeCells('K6:L6');
+
+        ws.getRow(5).height = 28;
+        ws.getRow(6).height = 22;
+        ws.getRow(7).height = 22;
+        for (let r = 5; r <= 7; r++) {
+          const row = ws.getRow(r);
+          for (let c = 1; c <= 15; c++) {
+            const cell = row.getCell(c);
+            cell.font = { ...baseFont, bold: true };
+            cell.fill = headerFill;
+            cell.alignment = centerAlign;
+            cell.border = thinBorder;
+          }
+        }
+
+        // 데이터 행 (8행 ~ 7 + rowCount)
+        const firstDataRow = 8;
+        const lastDataRow = firstDataRow + rowCount - 1;
+        for (let i = 0; i < rowCount; i++) {
+          const rIdx = firstDataRow + i;
+          const e = state.entries[i];
+          const rowVals = [i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+          if (e) {
+            rowVals[1] = e.name;
+            const catIdx = CATEGORIES.findIndex(c => c.id === e.categoryId);
+            if (catIdx !== -1) rowVals[2 + catIdx] = 1;
+            rowVals[12] = e.guardianName || '';
+            rowVals[13] = e.guardianPhone || '';
+            rowVals[14] = e.service || '';
+          }
+          const row = ws.getRow(rIdx);
+          row.values = rowVals;
+          row.height = 21;
+          for (let c = 1; c <= 15; c++) {
+            const cell = row.getCell(c);
+            cell.font = baseFont;
+            cell.alignment = centerAlign;
+            cell.border = thinBorder;
+          }
+        }
+
+        // 합계 3행
+        const countRow = lastDataRow + 1;
+        const amountRow = lastDataRow + 2;
+        const groupRow = lastDataRow + 3;
+        const cols = ['C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+
+        ws.getCell(`A${countRow}`).value = '항목별인원(명)';
+        ws.mergeCells(`A${countRow}:B${countRow}`);
+        ws.getCell(`M${countRow}`).value = '총 인원 :';
+        ws.getCell(`N${countRow}`).value = { formula: `SUM(C${countRow}:L${countRow})`, result: totalCount };
+
+        ws.getCell(`A${amountRow}`).value = '항목별총액(만원)';
+        ws.mergeCells(`A${amountRow}:B${amountRow}`);
+        ws.getCell(`M${amountRow}`).value = '총 금액 :';
+        ws.getCell(`N${amountRow}`).value = { formula: `SUM(C${amountRow}:L${amountRow})*10000`, result: totalAmount };
+        ws.getCell(`N${amountRow}`).numFmt = '#,##0';
+
+        cols.forEach((col, idx) => {
+          const cat = CATEGORIES[idx];
+          ws.getCell(`${col}${countRow}`).value = {
+            formula: `SUM(${col}${firstDataRow}:${col}${lastDataRow})`,
+            result: counts[cat.id]
+          };
+          ws.getCell(`${col}${amountRow}`).value = {
+            formula: `${col}${countRow}*${cat.fee / 10000}`,
+            result: amounts[cat.id] / 10000
+          };
+        });
+
+        ws.getCell(`A${groupRow}`).value = '전체 인원(명)';
+        ws.mergeCells(`A${groupRow}:B${groupRow}`);
+        [
+          ['C', 'D', '성인'],
+          ['E', 'F', '청년회'],
+          ['G', 'H', '은빛장년'],
+          ['I', 'J', '대학생'],
+          ['K', 'L', '취학']
+        ].forEach(([c1, c2, name]) => {
+          ws.mergeCells(`${c1}${groupRow}:${c2}${groupRow}`);
+          ws.getCell(`${c1}${groupRow}`).value = {
+            formula: `SUM(${c1}${countRow}:${c2}${countRow})`,
+            result: groupCounts[name]
+          };
+        });
+
+        [countRow, amountRow, groupRow].forEach(r => {
+          const row = ws.getRow(r);
+          row.height = 22;
+          for (let c = 1; c <= 15; c++) {
+            const cell = row.getCell(c);
+            cell.font = { ...baseFont, bold: true };
+            cell.fill = summaryFill;
+            cell.alignment = centerAlign;
+            cell.border = thinBorder;
+          }
+        });
+
+        // 하단 안내문
+        const guideTitleRow = groupRow + 9;
+        ws.mergeCells(`A${guideTitleRow}:O${guideTitleRow}`);
+        ws.getCell(`A${guideTitleRow}`).value = '2027년도 동계수련회 접수방법';
+        ws.getCell(`A${guideTitleRow}`).font = { name: '맑은 고딕', size: 12, bold: true };
+        ws.getRow(guideTitleRow).height = 24;
+
+        guideLines.forEach((txt, idx) => {
+          const r = guideTitleRow + 2 + idx;
+          ws.mergeCells(`A${r}:O${r}`);
+          const cell = ws.getCell(`A${r}`);
+          cell.value = txt;
+          cell.font = baseFont;
+          cell.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+          const lineCnt = txt.split('\n').length;
+          ws.getRow(r).height = lineCnt * 17 + 8;
+        });
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${fileName}.xlsx`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('표 서식이 적용된 엑셀(.xlsx) 파일이 저장되었습니다.');
+        return;
+      }
+
+      const aoa = [];
+      aoa.push(['2027년 동계수련회 인터넷 사전접수 활용 양식']);
+      aoa.push([]);
+      aoa.push([]);
+      aoa.push(['', '', '', '', '', '', '', '', '', '', '담당자 :', state.manager || '']);
+      aoa.push(['번호', '이름', '￦40,000', '', '￦40,000', '', '￦30,000', '', '￦30,000', '', '￦20,000', '', '보호자', '', '타봉사참여\n(중고교사,농인등)']);
+      aoa.push(['', '', '성인', '', '청년회', '', '은빛장년', '', '대학생', '', '취학', '', '', '', '']);
+      aoa.push(['', '', '봉사회', '어머니', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '성명', '연락처', '']);
+
+      for (let i = 0; i < rowCount; i++) {
+        const e = state.entries[i];
+        const row = [i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+        if (e) {
+          row[1] = e.name;
+          const catIdx = CATEGORIES.findIndex(c => c.id === e.categoryId);
+          if (catIdx !== -1) row[2 + catIdx] = 1;
+          row[12] = e.guardianName || '';
+          row[13] = e.guardianPhone || '';
+          row[14] = e.service || '';
+        }
+        aoa.push(row);
+      }
+
+      aoa.push([
+        '항목별인원(명)', '',
+        ...CATEGORIES.map(c => counts[c.id]),
+        '총 인원 :', totalCount, ''
+      ]);
+      aoa.push([
+        '항목별총액(만원)', '',
+        ...CATEGORIES.map(c => amounts[c.id] / 10000),
+        '총 금액 :', totalAmount, ''
+      ]);
+      aoa.push([
+        '전체 인원(명)', '',
+        groupCounts['성인'], '',
+        groupCounts['청년회'], '',
+        groupCounts['은빛장년'], '',
+        groupCounts['대학생'], '',
+        groupCounts['취학'], '',
+        '', '', ''
+      ]);
+
+      for (let i = 0; i < 8; i++) aoa.push([]);
+      aoa.push(['2027년도 동계수련회 접수방법']);
+      aoa.push([]);
+      guideLines.forEach(txt => aoa.push([txt]));
+
+      const csv = '\uFEFF' + aoa.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${fileName}.csv`;
+      a.click();
+      showToast('CSV 파일로 저장되었습니다.');
+    }
+
+    function handleImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        alert('엑셀 라이브러리 로드에 실패해 파일 불러오기를 사용할 수 없습니다.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+          let importedManager = state.manager;
+          const importedEntries = [];
+
+          rows.forEach(row => {
+            const rowStr = row.join(' ');
+            const mgrIdx = row.findIndex(cell => String(cell).includes('담당자'));
+            if (mgrIdx !== -1 && row[mgrIdx + 1]) {
+              importedManager = String(row[mgrIdx + 1]).trim();
+            }
+
+            const firstCell = String(row[0] || '').trim();
+            if (/^\d+$/.test(firstCell) && String(row[1] || '').trim()) {
+              let catId = 'adult_m';
+              for (let i = 0; i < CATEGORIES.length; i++) {
+                const val = String(row[2 + i] || '').trim();
+                if (val && val !== '0') {
+                  catId = CATEGORIES[i].id;
+                  break;
+                }
+              }
+              importedEntries.push({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                name: String(row[1]).trim(),
+                categoryId: catId,
+                guardianName: String(row[12] || '').trim(),
+                guardianPhone: String(row[13] || '').trim(),
+                service: String(row[14] || '').trim()
+              });
+            }
+          });
+
+          if (importedEntries.length === 0) {
+            alert('불러올 수 있는 접수자 데이터를 찾지 못했습니다.');
+            return;
+          }
+
+          if (confirm(`총 ${importedEntries.length}명의 데이터를 불러와 현재 명단을 덮어쓸까요?`)) {
+            state.manager = importedManager;
+            state.entries = importedEntries;
+            document.getElementById('managerInput').value = state.manager;
+            saveState();
+            renderAll();
+            showToast(`${importedEntries.length}명의 명단을 불러왔습니다.`);
+          }
+        } catch (err) {
+          console.error(err);
+          alert('파일을 읽는 중 오류가 발생했습니다.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    loadState();
+    renderCategorySelector();
+    renderAll();
+  </script>
+</body>
+</html>
