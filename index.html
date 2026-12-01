@@ -683,8 +683,8 @@
     const CATEGORIES = [
       { id: 'adult_m', group: '성인', sub: '봉사회', fee: 40000 },
       { id: 'adult_f', group: '성인', sub: '어머니', fee: 40000 },
-      { id: 'youth_m', group: '청년회', sub: '봉사회', fee: 40000 },
-      { id: 'youth_f', group: '청년회', sub: '어머니', fee: 40000 },
+      { id: 'youth_m', group: '청년회', sub: '남', fee: 40000 },
+      { id: 'youth_f', group: '청년회', sub: '여', fee: 40000 },
       { id: 'silver_m', group: '은빛장년', sub: '남', fee: 30000 },
       { id: 'silver_f', group: '은빛장년', sub: '여', fee: 30000 },
       { id: 'univ_m', group: '대학생', sub: '남', fee: 30000 },
@@ -701,12 +701,42 @@
       { name: '취학', feeLabel: '2만원', subs: ['elem_m', 'elem_f'] },
     ];
 
-    const STORAGE_KEY = 'winter_retreat_2027_data_v1';
+    const STORAGE_KEY = 'winter_retreat_2027_data_v2';
 
-    let state = {
-      manager: '',
-      entries: []
+    const DEFAULT_STATE = {
+      manager: '김성표 (11구역)',
+      entries: [
+        { id: 'd1', name: '김성표', categoryId: 'adult_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd2', name: '이영준', categoryId: 'adult_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd3', name: '문성혁', categoryId: 'adult_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd4', name: '신택호', categoryId: 'adult_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd5', name: '이현호', categoryId: 'adult_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd6', name: '전종문', categoryId: 'adult_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd7', name: '강정인', categoryId: 'adult_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd8', name: '김숙희A', categoryId: 'adult_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd9', name: '배소영', categoryId: 'adult_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd10', name: '이혜령', categoryId: 'adult_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd11', name: '김지원', categoryId: 'adult_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd12', name: '이도희', categoryId: 'adult_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd13', name: '정서희', categoryId: 'adult_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd14', name: '이현', categoryId: 'adult_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd15', name: '김영우', categoryId: 'youth_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd16', name: '김덕진', categoryId: 'youth_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd17', name: '문현성', categoryId: 'youth_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd18', name: '문혜인', categoryId: 'youth_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd19', name: '김한솔', categoryId: 'youth_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd20', name: '송일기', categoryId: 'youth_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd21', name: '송예원', categoryId: 'youth_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd22', name: '김범태', categoryId: 'silver_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd23', name: '이계춘', categoryId: 'silver_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd24', name: '김양환', categoryId: 'silver_m', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd25', name: '안종아', categoryId: 'silver_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd26', name: '최정애', categoryId: 'silver_f', guardianName: '', guardianPhone: '', service: '' },
+        { id: 'd27', name: '조규점', categoryId: 'silver_f', guardianName: '', guardianPhone: '', service: '' }
+      ]
     };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let selectedCategoryId = 'adult_m';
     let editingId = null;
 
@@ -941,7 +971,7 @@
           </tr>
           <tr>
             <th>봉사회</th><th>어머니</th>
-            <th>봉사회</th><th>어머니</th>
+            <th>남</th><th>여</th>
             <th>남</th><th>여</th>
             <th>남</th><th>여</th>
             <th>남</th><th>여</th>
@@ -1108,7 +1138,7 @@
         // 5~7행: 3단 헤더
         ws.getRow(5).values = ['번호', '이름', '￦40,000', '', '￦40,000', '', '￦30,000', '', '￦30,000', '', '￦20,000', '', '보호자', '', '타봉사참여\n(중고교사,농인등)'];
         ws.getRow(6).values = ['', '', '성인', '', '청년회', '', '은빛장년', '', '대학생', '', '취학', '', '', '', ''];
-        ws.getRow(7).values = ['', '', '봉사회', '어머니', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '성명', '연락처', ''];
+        ws.getRow(7).values = ['', '', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '남', '여', '성명', '연락처', ''];
 
         ws.mergeCells('A5:A7');
         ws.mergeCells('B5:B7');
@@ -1258,7 +1288,7 @@
       aoa.push(['', '', '', '', '', '', '', '', '', '', '담당자 :', state.manager || '']);
       aoa.push(['번호', '이름', '￦40,000', '', '￦40,000', '', '￦30,000', '', '￦30,000', '', '￦20,000', '', '보호자', '', '타봉사참여\n(중고교사,농인등)']);
       aoa.push(['', '', '성인', '', '청년회', '', '은빛장년', '', '대학생', '', '취학', '', '', '', '']);
-      aoa.push(['', '', '봉사회', '어머니', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '성명', '연락처', '']);
+      aoa.push(['', '', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '남', '여', '성명', '연락처', '']);
 
       for (let i = 0; i < rowCount; i++) {
         const e = state.entries[i];
