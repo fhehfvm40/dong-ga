@@ -620,6 +620,11 @@
             <label for="guardianPhoneInput">보호자 연락처</label>
             <input type="tel" id="guardianPhoneInput" placeholder="예: 010-1234-5678" />
           </div>
+
+          <div class="field full">
+            <label for="noteInput">비고 (메모·특이사항)</label>
+            <input type="text" id="noteInput" placeholder="필요 시 메모나 특이사항을 입력하세요" />
+          </div>
         </div>
 
         <div class="form-actions">
@@ -676,6 +681,7 @@
               <th>보호자 연락처</th>
               <th>타봉사참여</th>
               <th class="no-print" style="width:120px;">관리</th>
+              <th style="min-width:140px;">비고</th>
             </tr>
           </thead>
           <tbody id="listBody"></tbody>
@@ -897,6 +903,7 @@
       const guardianName = document.getElementById('guardianNameInput').value.trim();
       const guardianPhone = document.getElementById('guardianPhoneInput').value.trim();
       const service = document.getElementById('serviceInput').value.trim();
+      const note = document.getElementById('noteInput').value.trim();
       const paid = document.getElementById('paidInput').checked;
 
       if (editingId) {
@@ -909,6 +916,7 @@
             guardianName,
             guardianPhone,
             service,
+            note,
             paid
           };
           showToast(`'${name}' 정보를 수정했습니다.`);
@@ -922,6 +930,7 @@
           guardianName,
           guardianPhone,
           service,
+          note,
           paid
         });
         showToast(`'${name}' 명단에 추가되었습니다.`);
@@ -929,6 +938,7 @@
         document.getElementById('guardianNameInput').value = '';
         document.getElementById('guardianPhoneInput').value = '';
         document.getElementById('serviceInput').value = '';
+        document.getElementById('noteInput').value = '';
         document.getElementById('paidInput').checked = false;
         document.getElementById('nameInput').focus();
       }
@@ -945,6 +955,7 @@
       document.getElementById('guardianNameInput').value = item.guardianName || '';
       document.getElementById('guardianPhoneInput').value = item.guardianPhone || '';
       document.getElementById('serviceInput').value = item.service || '';
+      document.getElementById('noteInput').value = item.note || '';
       document.getElementById('paidInput').checked = Boolean(item.paid);
       selectedCategoryId = item.categoryId;
       renderCategorySelector();
@@ -1106,6 +1117,7 @@
           e.name.toLowerCase().includes(keyword) ||
           (e.guardianName || '').toLowerCase().includes(keyword) ||
           (e.service || '').toLowerCase().includes(keyword) ||
+          (e.note || '').toLowerCase().includes(keyword) ||
           cat.group.toLowerCase().includes(keyword) ||
           cat.sub.toLowerCase().includes(keyword)
         );
@@ -1118,7 +1130,7 @@
 
       const tbody = document.getElementById('listBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="8">등록된 접수자가 없습니다. 위 입력창에서 명단을 추가해 주세요.</td></tr>`;
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="9">등록된 접수자가 없습니다. 위 입력창에서 명단을 추가해 주세요.</td></tr>`;
         return;
       }
 
@@ -1143,9 +1155,19 @@
               <button type="button" class="btn btn-outline btn-sm" onclick="startEdit('${e.id}')">수정</button>
               <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteEntry('${e.id}')">삭제</button>
             </td>
+            <td style="min-width:140px;">
+              <input type="text" value="${escapeHtml(e.note || '')}" placeholder="비고 입력" oninput="updateNote('${e.id}', this.value)" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:0.84rem;" />
+            </td>
           </tr>
         `;
       }).join('');
+    }
+
+    function updateNote(id, value) {
+      const item = state.entries.find(e => e.id === id);
+      if (!item) return;
+      item.note = value;
+      saveState();
     }
 
     function renderDeadline() {
@@ -1250,7 +1272,8 @@
         const paidLabel = e.paid ? `${cat.fee.toLocaleString()}원` : '미체크';
         const extra = [
           e.guardianName ? `보호자:${e.guardianName}${e.guardianPhone ? '(' + e.guardianPhone + ')' : ''}` : '',
-          e.service ? `타봉사:${e.service}` : ''
+          e.service ? `타봉사:${e.service}` : '',
+          e.note ? `비고:${e.note}` : ''
         ].filter(Boolean).join(', ');
         lines.push(`${idx + 1}. ${e.name} [${cat.group}-${cat.sub}] ${paidLabel}${extra ? ' (' + extra + ')' : ''}`);
       });
