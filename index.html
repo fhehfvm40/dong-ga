@@ -537,7 +537,15 @@
           <h1>2027년 동계수련회 사전접수</h1>
           <div class="hero-sub">광주봉선교회 인터넷 사전접수 활용 앱</div>
         </div>
-        <div class="deadline-badge">※ 사전접수 마감: 12월 13일(주일)까지</div>
+        <div id="deadlineViewBox" class="deadline-badge" style="display:flex;align-items:center;gap:8px;">
+          <span id="deadlineText">※ 사전접수 마감: 12월 13일(주일)까지</span>
+          <button type="button" class="btn-copy-sm no-print" onclick="toggleDeadlineEdit(true)">수정</button>
+        </div>
+        <div id="deadlineEditBox" class="deadline-badge no-print" style="display:none;align-items:center;gap:6px;">
+          <input type="text" id="deadlineInput" style="background:#fff;color:var(--text);border:none;border-radius:6px;padding:4px 8px;font-size:0.84rem;width:230px;outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();saveDeadline();}" />
+          <button type="button" class="btn-copy-sm" onclick="saveDeadline()">저장</button>
+          <button type="button" class="btn-copy-sm" style="background:rgba(255,255,255,0.25);color:#fff;" onclick="toggleDeadlineEdit(false)">취소</button>
+        </div>
       </div>
       <div class="hero-meta">
         <div class="manager-box">
@@ -803,6 +811,9 @@
       }
       if (!state.guide || !Array.isArray(state.guide.items)) {
         state.guide = JSON.parse(JSON.stringify(DEFAULT_GUIDE));
+      }
+      if (!state.deadline) {
+        state.deadline = '※ 사전접수 마감: 12월 13일(주일)까지';
       }
       document.getElementById('managerInput').value = state.manager || '';
     }
@@ -1137,6 +1148,34 @@
       }).join('');
     }
 
+    function renderDeadline() {
+      document.getElementById('deadlineText').textContent = state.deadline || '※ 사전접수 마감: 12월 13일(주일)까지';
+    }
+
+    function toggleDeadlineEdit(editing) {
+      const viewBox = document.getElementById('deadlineViewBox');
+      const editBox = document.getElementById('deadlineEditBox');
+      if (editing) {
+        const input = document.getElementById('deadlineInput');
+        input.value = state.deadline || '※ 사전접수 마감: 12월 13일(주일)까지';
+        viewBox.style.display = 'none';
+        editBox.style.display = 'flex';
+        input.focus();
+      } else {
+        viewBox.style.display = 'flex';
+        editBox.style.display = 'none';
+      }
+    }
+
+    function saveDeadline() {
+      const val = document.getElementById('deadlineInput').value.trim();
+      state.deadline = val || '※ 사전접수 마감: 12월 13일(주일)까지';
+      saveState();
+      renderDeadline();
+      toggleDeadlineEdit(false);
+      showToast('사전접수 마감 안내가 저장되었습니다.');
+    }
+
     function renderGuide() {
       const guide = state.guide || DEFAULT_GUIDE;
       document.getElementById('guideNoteView').textContent = guide.note || '';
@@ -1188,6 +1227,7 @@
     }
 
     function renderAll() {
+      renderDeadline();
       renderSummary();
       renderTable();
       renderGuide();
