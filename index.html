@@ -504,6 +504,93 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    .m-num { display: none; }
+    .mobile-select-all { display: none; }
+    td.col-name { white-space: nowrap; }
+
+    @media (max-width: 768px) {
+      .hero { padding: 18px 16px; }
+      .hero h1 { font-size: 1.25rem; }
+      .manager-box { width: 100%; }
+      .manager-box input { width: 100%; flex: 1; }
+      .mobile-select-all {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+      #listTable { min-width: 0; }
+      #listTable thead { display: none; }
+      #listTable tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 10px;
+        align-items: center;
+        padding: 14px 12px;
+        border-bottom: 1px solid var(--border);
+        background: #fff;
+      }
+      #listTable tbody tr:nth-child(even) { background: #fafcff; }
+      #listTable tbody tr.empty-row { display: block; }
+      #listTable tbody td {
+        border: none;
+        padding: 0;
+        text-align: left;
+      }
+      #listTable tbody td.col-num { display: none; }
+      #listTable tbody td.col-name {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: 1.05rem;
+        white-space: nowrap;
+      }
+      .m-num {
+        display: inline;
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-right: 4px;
+      }
+      #listTable tbody td.col-fee {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+      }
+      #listTable tbody td.col-cat {
+        grid-column: 1 / -1;
+      }
+      #listTable tbody td.col-gname,
+      #listTable tbody td.col-gphone,
+      #listTable tbody td.col-service {
+        grid-column: 1 / -1;
+        font-size: 0.84rem;
+        color: #475569;
+      }
+      #listTable tbody td.col-gname::before,
+      #listTable tbody td.col-gphone::before,
+      #listTable tbody td.col-service::before {
+        content: attr(data-label) ": ";
+        font-weight: 700;
+        color: #334155;
+      }
+      #listTable tbody td.is-empty { display: none; }
+      #listTable tbody td.col-note {
+        grid-column: 1;
+        min-width: 0 !important;
+      }
+      #listTable tbody td.col-actions {
+        grid-column: 2;
+        justify-self: end;
+        white-space: nowrap;
+      }
+    }
+
     /* Print */
     .print-only { display: none; }
     @media print {
@@ -664,8 +751,15 @@
         </div>
       </div>
 
+      <div class="mobile-select-all no-print">
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="selectAllPaidMobile" onchange="toggleAllPaid(this.checked)" style="width:16px;height:16px;accent-color:var(--success);cursor:pointer;" />
+          <span>전체 접수비 선택 / 해제</span>
+        </label>
+      </div>
+
       <div class="table-wrap">
-        <table>
+        <table id="listTable">
           <thead>
             <tr>
               <th style="width:52px;">번호</th>
@@ -1123,10 +1217,11 @@
         );
       });
 
+      const allChecked = state.entries.length > 0 && state.entries.every(e => Boolean(e.paid));
       const selectAllEl = document.getElementById('selectAllPaid');
-      if (selectAllEl) {
-        selectAllEl.checked = state.entries.length > 0 && state.entries.every(e => Boolean(e.paid));
-      }
+      if (selectAllEl) selectAllEl.checked = allChecked;
+      const selectAllMobileEl = document.getElementById('selectAllPaidMobile');
+      if (selectAllMobileEl) selectAllMobileEl.checked = allChecked;
 
       const tbody = document.getElementById('listBody');
       if (filtered.length === 0) {
@@ -1137,25 +1232,28 @@
       tbody.innerHTML = filtered.map(e => {
         const cat = getCategory(e.categoryId);
         const isPaid = Boolean(e.paid);
+        const gName = escapeHtml(e.guardianName);
+        const gPhone = escapeHtml(e.guardianPhone);
+        const svc = escapeHtml(e.service);
         return `
           <tr>
-            <td>${e.num}</td>
-            <td><strong>${escapeHtml(e.name)}</strong></td>
-            <td><span class="badge-cat">${cat.group} · ${cat.sub}</span></td>
-            <td>
+            <td class="col-num">${e.num}</td>
+            <td class="col-name"><span class="m-num">${e.num}.</span><strong>${escapeHtml(e.name)}</strong></td>
+            <td class="col-cat"><span class="badge-cat">${cat.group} · ${cat.sub}</span></td>
+            <td class="col-fee">
               <label class="fee-check ${isPaid ? 'checked' : ''}">
                 <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="togglePaid('${e.id}', this.checked)" />
                 <span>${cat.fee.toLocaleString()}원</span>
               </label>
             </td>
-            <td>${escapeHtml(e.guardianName) || '-'}</td>
-            <td>${escapeHtml(e.guardianPhone) || '-'}</td>
-            <td>${escapeHtml(e.service) || '-'}</td>
-            <td class="no-print">
+            <td class="col-gname ${gName ? '' : 'is-empty'}" data-label="보호자 성명">${gName || '-'}</td>
+            <td class="col-gphone ${gPhone ? '' : 'is-empty'}" data-label="보호자 연락처">${gPhone || '-'}</td>
+            <td class="col-service ${svc ? '' : 'is-empty'}" data-label="타봉사참여">${svc || '-'}</td>
+            <td class="col-actions no-print">
               <button type="button" class="btn btn-outline btn-sm" onclick="startEdit('${e.id}')">수정</button>
               <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteEntry('${e.id}')">삭제</button>
             </td>
-            <td style="min-width:140px;">
+            <td class="col-note" style="min-width:140px;">
               <input type="text" value="${escapeHtml(e.note || '')}" placeholder="비고 입력" oninput="updateNote('${e.id}', this.value)" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:0.84rem;" />
             </td>
           </tr>
