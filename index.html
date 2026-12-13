@@ -635,6 +635,7 @@
             <option value="청년회">청년회 (4만원)</option>
             <option value="은빛장년">은빛장년 (3만원)</option>
             <option value="대학생">대학생 (3만원)</option>
+            <option value="중고등부">중고등부 (3만원)</option>
             <option value="취학">취학 (2만원)</option>
           </select>
         </div>
@@ -686,31 +687,27 @@
     <section class="card no-print">
       <div class="card-title">
         <span>2027년도 동계수련회 접수방법 안내</span>
+        <button type="button" class="btn btn-outline btn-sm" id="editGuideBtn" onclick="toggleGuideEdit(true)">안내문 수정</button>
       </div>
-      <div class="guide-note">
-        ※ 사전접수 마감일 : 12월 13일(주일)까지 마감해 주시기 바랍니다.
+      <div id="guideView">
+        <div class="guide-note" id="guideNoteView"></div>
+        <div id="guideItemsView" style="font-size:0.88rem;color:#334155;"></div>
       </div>
-      <ol class="guide-list">
-        <li>
-          청년(대학생 포함)은 청년회 동계수련회에, 중고등부 학생은 중고등부 동계수련회에 별도로 접수합니다.<br />
-          · 성인 및 초등부(교사 포함) - 각 구역장님<br />
-          · 청년, 대학생(교사 포함) - 전승표 형제<br />
-          · 중고등부 학생 - 정현욱 형제
-        </li>
-        <li>
-          중고등부 동계수련회에 참석하는 교사는 성인 및 청년 동계수련회로만 접수합니다.<br />
-          (단, <strong>타봉사참여</strong>란에 <strong>중고</strong>라고 써주셔야 중고등부 동계수련회 시 숙소가 배정됩니다.)
-        </li>
-        <li>
-          접수비는 봉사회/어머니회/청년회는 <strong>40,000원</strong>, 은빛장년회/대학생/중고등부는 <strong>30,000원</strong>, 취학어린이는 <strong>20,000원</strong>입니다. (청년회, 중고등부는 차비 별도)
-        </li>
-        <li>보호자가 필요한 노약자, 취학 어린이는 보호자 성명 및 연락처를 기입하여 주십시오.</li>
-        <li>어린이를 위한 별도의 프로그램은 없습니다.</li>
-        <li>
-          개인별 입금은 받지 않습니다. 구역별로 취합하여 입금해 주세요.<br />
-          (수련회 계좌번호 : <strong>신협 131-009-692640 광주봉선교회</strong>)
-        </li>
-      </ol>
+      <div id="guideEditBox" style="display:none;">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="guideNoteInput">마감일 안내 문구</label>
+          <input type="text" id="guideNoteInput" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="guideItemsInput">접수방법 내용 (항목과 항목 사이는 빈 줄 하나로 구분해 주세요)</label>
+          <textarea id="guideItemsInput" rows="12" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:0.88rem;line-height:1.55;outline:none;"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetGuide()" style="margin-right:auto;">기본값 복원</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleGuideEdit(false)">취소</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveGuide()">안내문 저장</button>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -726,6 +723,8 @@
       { id: 'silver_f', group: '은빛장년', sub: '여', fee: 30000 },
       { id: 'univ_m', group: '대학생', sub: '남', fee: 30000 },
       { id: 'univ_f', group: '대학생', sub: '여', fee: 30000 },
+      { id: 'youth_student_m', group: '중고등부', sub: '남', fee: 30000 },
+      { id: 'youth_student_f', group: '중고등부', sub: '여', fee: 30000 },
       { id: 'elem_m', group: '취학', sub: '남', fee: 20000 },
       { id: 'elem_f', group: '취학', sub: '여', fee: 20000 },
     ];
@@ -735,8 +734,21 @@
       { name: '청년회', feeLabel: '4만원', subs: ['youth_m', 'youth_f'] },
       { name: '은빛장년', feeLabel: '3만원', subs: ['silver_m', 'silver_f'] },
       { name: '대학생', feeLabel: '3만원', subs: ['univ_m', 'univ_f'] },
+      { name: '중고등부', feeLabel: '3만원', subs: ['youth_student_m', 'youth_student_f'] },
       { name: '취학', feeLabel: '2만원', subs: ['elem_m', 'elem_f'] },
     ];
+
+    const DEFAULT_GUIDE = {
+      note: '※ 사전접수 마감일 : 12월 13일(주일)까지 마감해 주시기 바랍니다.',
+      items: [
+        '1. 청년(대학생 포함)은 청년회 동계수련회에 중고등부 학생은 중고등부 동계수련회에 별도로 접수합니다.\n   · 성인 및 초등부(교사 포함) - 각 구역장님\n   · 청년, 대학생(교사 포함) - 전승표 형제\n   · 중고등부 학생 - 정현욱 형제',
+        '2. 중고등부 동계수련회에 참석하는 교사는 성인 및 청년 동계수련회로만 접수합니다.\n   (단, 타봉사참여란에 중고라고 써주셔야 중고등부 동계수련회 시 숙소가 배정됩니다.)',
+        '3. 접수비는 봉사회/어머니회/청년회는 40,000원, 은빛장년회/대학생/중고등부는 30,000원, 취학어린이는 20,000원입니다. (청년회, 중고등부는 차비 별도)',
+        '4. 보호자가 필요한 노약자, 취학 어린이는 보호자 성명 및 연락처를 기입하여 주십시오.',
+        '5. 어린이를 위한 별도의 프로그램은 없습니다.',
+        '6. 개인별 입금은 받지 않습니다. 구역별로 취합하여 입금해 주세요.\n   (수련회 계좌번호 : 신협 131-009-692640 광주봉선교회)'
+      ]
+    };
 
     const STORAGE_KEY = 'winter_retreat_2027_data_v3';
 
@@ -788,6 +800,9 @@
         }
       } catch (e) {
         console.error(e);
+      }
+      if (!state.guide || !Array.isArray(state.guide.items)) {
+        state.guide = JSON.parse(JSON.stringify(DEFAULT_GUIDE));
       }
       document.getElementById('managerInput').value = state.manager || '';
     }
@@ -951,7 +966,7 @@
     function clearAll() {
       if (state.entries.length === 0 && !state.manager) return;
       if (!confirm('입력된 모든 명단과 담당자 정보를 초기화할까요?')) return;
-      state = { manager: '', entries: [] };
+      state = { manager: '', entries: [], guide: state.guide || JSON.parse(JSON.stringify(DEFAULT_GUIDE)) };
       document.getElementById('managerInput').value = '';
       cancelEdit();
       saveState();
@@ -1027,11 +1042,13 @@
             <th colspan="2">청년회 (4만원)</th>
             <th colspan="2">은빛장년 (3만원)</th>
             <th colspan="2">대학생 (3만원)</th>
+            <th colspan="2">중고등부 (3만원)</th>
             <th colspan="2">취학 (2만원)</th>
             <th rowspan="2">합계</th>
           </tr>
           <tr>
             <th>봉사회</th><th>어머니</th>
+            <th>남</th><th>여</th>
             <th>남</th><th>여</th>
             <th>남</th><th>여</th>
             <th>남</th><th>여</th>
@@ -1120,9 +1137,60 @@
       }).join('');
     }
 
+    function renderGuide() {
+      const guide = state.guide || DEFAULT_GUIDE;
+      document.getElementById('guideNoteView').textContent = guide.note || '';
+      const container = document.getElementById('guideItemsView');
+      container.innerHTML = (guide.items || []).map(item =>
+        `<div style="margin-bottom:8px;white-space:pre-line;">${escapeHtml(item)}</div>`
+      ).join('');
+    }
+
+    function toggleGuideEdit(editing) {
+      const viewEl = document.getElementById('guideView');
+      const editEl = document.getElementById('guideEditBox');
+      const btnEl = document.getElementById('editGuideBtn');
+      if (editing) {
+        const guide = state.guide || DEFAULT_GUIDE;
+        document.getElementById('guideNoteInput').value = guide.note || '';
+        document.getElementById('guideItemsInput').value = (guide.items || []).join('\n\n');
+        viewEl.style.display = 'none';
+        editEl.style.display = 'block';
+        btnEl.style.display = 'none';
+      } else {
+        viewEl.style.display = 'block';
+        editEl.style.display = 'none';
+        btnEl.style.display = 'inline-flex';
+      }
+    }
+
+    function saveGuide() {
+      const note = document.getElementById('guideNoteInput').value.trim();
+      const rawItems = document.getElementById('guideItemsInput').value;
+      const items = rawItems
+        .split(/\n\s*\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      state.guide = { note, items };
+      saveState();
+      renderGuide();
+      toggleGuideEdit(false);
+      showToast('접수방법 안내문이 저장되었습니다.');
+    }
+
+    function resetGuide() {
+      if (!confirm('접수방법 안내문을 기본 내용으로 되돌릴까요?')) return;
+      state.guide = JSON.parse(JSON.stringify(DEFAULT_GUIDE));
+      saveState();
+      renderGuide();
+      toggleGuideEdit(false);
+      showToast('기본 안내문으로 복원되었습니다.');
+    }
+
     function renderAll() {
       renderSummary();
       renderTable();
+      renderGuide();
     }
 
     function copyTextSummary() {
@@ -1133,7 +1201,7 @@
         `담당자: ${manager}`,
         `총 인원: ${totalCount}명`,
         `총 금액: ${totalAmount.toLocaleString()}원 (${totalAmount / 10000}만원)`,
-        `- 성인: ${groupCounts['성인']}명 / 청년회: ${groupCounts['청년회']}명 / 은빛장년: ${groupCounts['은빛장년']}명 / 대학생: ${groupCounts['대학생']}명 / 취학: ${groupCounts['취학']}명`,
+        `- 성인: ${groupCounts['성인']}명 / 청년회: ${groupCounts['청년회']}명 / 은빛장년: ${groupCounts['은빛장년']}명 / 대학생: ${groupCounts['대학생']}명 / 중고등부: ${groupCounts['중고등부']}명 / 취학: ${groupCounts['취학']}명`,
         ``,
         `[명단]`
       ];
@@ -1155,14 +1223,10 @@
       const rowCount = Math.max(30, state.entries.length);
       const fileName = `2027년_동계수련회_사전접수_${state.manager ? state.manager.replace(/[\\/:*?"<>|]/g, '') : '명단'}`;
 
+      const guide = state.guide || DEFAULT_GUIDE;
       const guideLines = [
-        '※ 사전접수 마감일 : 12월 13일(주일)까지 \n   마감해 주시기 바랍니다.',
-        '1. 청년(대학생 포함)은 청년회 동계수련회에 중고등부\n   학생은 중고등부 동계수련회에 별도로 접수합니다.\n   성인및초등부(교사포함) - 각 구역장님\n   청년,대학생(교사포함) - 전승표 형제\n   중고등부 학생 - 정현욱 형제',
-        '2. 중고등부 동계수련회에 참석하는 교사는 성인 및 청년\n   동계수련회로만 접수합니다. \n   (단, 타교회 봉사에 중고라고 써주셔야 중고등부\n    동계수련회 시 숙소가 배정됩니다.)',
-        '3. 접수비는 봉사회/어머니회/청년회는 40,000원, \n   은빛장년회/대학생/중고등부는 30,000원, \n   취학어린이는  20,000원입니다. \n   (청년회, 중고등부는 차비별도입니다.)',
-        '4. 보호자가 필요한 노약자, 취학 어린이는 보호자 이름 \n   및 연락처를 기입하여 주십시오.',
-        '5. 어린이를 위한 별도의 프로그램은 없습니다.',
-        '6. 개인별 입금은 받지 않습니다. \n   구역별로 취합하여 입금해 주세요\n   (수련회 계좌번호 : 신협 131-009-692640 광주봉선교회)'
+        ...(guide.note ? [guide.note] : []),
+        ...(guide.items || [])
       ];
 
       if (typeof ExcelJS !== 'undefined') {
@@ -1184,34 +1248,34 @@
           { width: 6 }, { width: 12 },
           { width: 8 }, { width: 8 }, { width: 8 }, { width: 8 },
           { width: 8 }, { width: 8 }, { width: 8 }, { width: 8 },
-          { width: 8 }, { width: 8 },
+          { width: 8 }, { width: 8 }, { width: 8 }, { width: 8 },
           { width: 11 }, { width: 15 }, { width: 20 }
         ];
 
         // 1행: 제목
         ws.getCell('A1').value = '2027년 동계수련회 인터넷 사전접수 활용 양식';
-        ws.mergeCells('A1:O1');
+        ws.mergeCells('A1:Q1');
         ws.getCell('A1').font = { name: '맑은 고딕', size: 16, bold: true };
         ws.getCell('A1').alignment = centerAlign;
         ws.getRow(1).height = 34;
 
         // 4행: 담당자
-        ws.getCell('K4').value = '담당자 :';
-        ws.getCell('K4').font = { ...baseFont, bold: true };
-        ws.getCell('K4').alignment = { horizontal: 'right', vertical: 'middle' };
-        ws.mergeCells('L4:O4');
-        ws.getCell('L4').value = state.manager || '';
-        ws.getCell('L4').font = { ...baseFont, bold: true };
-        ws.getCell('L4').alignment = { horizontal: 'center', vertical: 'middle' };
-        for (let c = 12; c <= 15; c++) {
+        ws.getCell('M4').value = '담당자 :';
+        ws.getCell('M4').font = { ...baseFont, bold: true };
+        ws.getCell('M4').alignment = { horizontal: 'right', vertical: 'middle' };
+        ws.mergeCells('N4:Q4');
+        ws.getCell('N4').value = state.manager || '';
+        ws.getCell('N4').font = { ...baseFont, bold: true };
+        ws.getCell('N4').alignment = { horizontal: 'center', vertical: 'middle' };
+        for (let c = 14; c <= 17; c++) {
           ws.getRow(4).getCell(c).border = { bottom: { style: 'thin', color: { argb: 'FF334155' } } };
         }
         ws.getRow(4).height = 22;
 
         // 5~7행: 3단 헤더
-        ws.getRow(5).values = ['번호', '이름', '￦40,000', '', '￦40,000', '', '￦30,000', '', '￦30,000', '', '￦20,000', '', '보호자', '', '타봉사참여\n(중고교사,농인등)'];
-        ws.getRow(6).values = ['', '', '성인', '', '청년회', '', '은빛장년', '', '대학생', '', '취학', '', '', '', ''];
-        ws.getRow(7).values = ['', '', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '남', '여', '성명', '연락처', ''];
+        ws.getRow(5).values = ['번호', '이름', '￦40,000', '', '￦40,000', '', '￦30,000', '', '￦30,000', '', '￦30,000', '', '￦20,000', '', '보호자', '', '타봉사참여\n(중고교사,농인등)'];
+        ws.getRow(6).values = ['', '', '성인', '', '청년회', '', '은빛장년', '', '대학생', '', '중고등부', '', '취학', '', '', '', ''];
+        ws.getRow(7).values = ['', '', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '남', '여', '남', '여', '성명', '연락처', ''];
 
         ws.mergeCells('A5:A7');
         ws.mergeCells('B5:B7');
@@ -1220,20 +1284,22 @@
         ws.mergeCells('G5:H5');
         ws.mergeCells('I5:J5');
         ws.mergeCells('K5:L5');
-        ws.mergeCells('M5:N6');
-        ws.mergeCells('O5:O7');
+        ws.mergeCells('M5:N5');
+        ws.mergeCells('O5:P6');
+        ws.mergeCells('Q5:Q7');
         ws.mergeCells('C6:D6');
         ws.mergeCells('E6:F6');
         ws.mergeCells('G6:H6');
         ws.mergeCells('I6:J6');
         ws.mergeCells('K6:L6');
+        ws.mergeCells('M6:N6');
 
         ws.getRow(5).height = 28;
         ws.getRow(6).height = 22;
         ws.getRow(7).height = 22;
         for (let r = 5; r <= 7; r++) {
           const row = ws.getRow(r);
-          for (let c = 1; c <= 15; c++) {
+          for (let c = 1; c <= 17; c++) {
             const cell = row.getCell(c);
             cell.font = { ...baseFont, bold: true };
             cell.fill = headerFill;
@@ -1248,19 +1314,19 @@
         for (let i = 0; i < rowCount; i++) {
           const rIdx = firstDataRow + i;
           const e = state.entries[i];
-          const rowVals = [i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+          const rowVals = [i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
           if (e) {
             rowVals[1] = e.name;
             const catIdx = CATEGORIES.findIndex(c => c.id === e.categoryId);
             if (e.paid && catIdx !== -1) rowVals[2 + catIdx] = 1;
-            rowVals[12] = e.guardianName || '';
-            rowVals[13] = e.guardianPhone || '';
-            rowVals[14] = e.service || '';
+            rowVals[14] = e.guardianName || '';
+            rowVals[15] = e.guardianPhone || '';
+            rowVals[16] = e.service || '';
           }
           const row = ws.getRow(rIdx);
           row.values = rowVals;
           row.height = 21;
-          for (let c = 1; c <= 15; c++) {
+          for (let c = 1; c <= 17; c++) {
             const cell = row.getCell(c);
             cell.font = baseFont;
             cell.alignment = centerAlign;
@@ -1272,18 +1338,18 @@
         const countRow = lastDataRow + 1;
         const amountRow = lastDataRow + 2;
         const groupRow = lastDataRow + 3;
-        const cols = ['C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+        const cols = ['C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'];
 
         ws.getCell(`A${countRow}`).value = '항목별인원(명)';
         ws.mergeCells(`A${countRow}:B${countRow}`);
-        ws.getCell(`M${countRow}`).value = '총 인원 :';
-        ws.getCell(`N${countRow}`).value = { formula: `SUM(C${countRow}:L${countRow})`, result: totalCount };
+        ws.getCell(`O${countRow}`).value = '총 인원 :';
+        ws.getCell(`P${countRow}`).value = { formula: `SUM(C${countRow}:N${countRow})`, result: totalCount };
 
         ws.getCell(`A${amountRow}`).value = '항목별총액(만원)';
         ws.mergeCells(`A${amountRow}:B${amountRow}`);
-        ws.getCell(`M${amountRow}`).value = '총 금액 :';
-        ws.getCell(`N${amountRow}`).value = { formula: `SUM(C${amountRow}:L${amountRow})*10000`, result: totalAmount };
-        ws.getCell(`N${amountRow}`).numFmt = '#,##0';
+        ws.getCell(`O${amountRow}`).value = '총 금액 :';
+        ws.getCell(`P${amountRow}`).value = { formula: `SUM(C${amountRow}:N${amountRow})*10000`, result: totalAmount };
+        ws.getCell(`P${amountRow}`).numFmt = '#,##0';
 
         cols.forEach((col, idx) => {
           const cat = CATEGORIES[idx];
@@ -1304,7 +1370,8 @@
           ['E', 'F', '청년회'],
           ['G', 'H', '은빛장년'],
           ['I', 'J', '대학생'],
-          ['K', 'L', '취학']
+          ['K', 'L', '중고등부'],
+          ['M', 'N', '취학']
         ].forEach(([c1, c2, name]) => {
           ws.mergeCells(`${c1}${groupRow}:${c2}${groupRow}`);
           ws.getCell(`${c1}${groupRow}`).value = {
@@ -1316,7 +1383,7 @@
         [countRow, amountRow, groupRow].forEach(r => {
           const row = ws.getRow(r);
           row.height = 22;
-          for (let c = 1; c <= 15; c++) {
+          for (let c = 1; c <= 17; c++) {
             const cell = row.getCell(c);
             cell.font = { ...baseFont, bold: true };
             cell.fill = summaryFill;
@@ -1327,14 +1394,14 @@
 
         // 하단 안내문
         const guideTitleRow = groupRow + 9;
-        ws.mergeCells(`A${guideTitleRow}:O${guideTitleRow}`);
+        ws.mergeCells(`A${guideTitleRow}:Q${guideTitleRow}`);
         ws.getCell(`A${guideTitleRow}`).value = '2027년도 동계수련회 접수방법';
         ws.getCell(`A${guideTitleRow}`).font = { name: '맑은 고딕', size: 12, bold: true };
         ws.getRow(guideTitleRow).height = 24;
 
         guideLines.forEach((txt, idx) => {
           const r = guideTitleRow + 2 + idx;
-          ws.mergeCells(`A${r}:O${r}`);
+          ws.mergeCells(`A${r}:Q${r}`);
           const cell = ws.getCell(`A${r}`);
           cell.value = txt;
           cell.font = baseFont;
@@ -1358,21 +1425,21 @@
       aoa.push(['2027년 동계수련회 인터넷 사전접수 활용 양식']);
       aoa.push([]);
       aoa.push([]);
-      aoa.push(['', '', '', '', '', '', '', '', '', '', '담당자 :', state.manager || '']);
-      aoa.push(['번호', '이름', '￦40,000', '', '￦40,000', '', '￦30,000', '', '￦30,000', '', '￦20,000', '', '보호자', '', '타봉사참여\n(중고교사,농인등)']);
-      aoa.push(['', '', '성인', '', '청년회', '', '은빛장년', '', '대학생', '', '취학', '', '', '', '']);
-      aoa.push(['', '', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '남', '여', '성명', '연락처', '']);
+      aoa.push(['', '', '', '', '', '', '', '', '', '', '', '', '담당자 :', state.manager || '']);
+      aoa.push(['번호', '이름', '￦40,000', '', '￦40,000', '', '￦30,000', '', '￦30,000', '', '￦30,000', '', '￦20,000', '', '보호자', '', '타봉사참여\n(중고교사,농인등)']);
+      aoa.push(['', '', '성인', '', '청년회', '', '은빛장년', '', '대학생', '', '중고등부', '', '취학', '', '', '', '']);
+      aoa.push(['', '', '봉사회', '어머니', '남', '여', '남', '여', '남', '여', '남', '여', '남', '여', '성명', '연락처', '']);
 
       for (let i = 0; i < rowCount; i++) {
         const e = state.entries[i];
-        const row = [i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+        const row = [i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
         if (e) {
           row[1] = e.name;
           const catIdx = CATEGORIES.findIndex(c => c.id === e.categoryId);
           if (e.paid && catIdx !== -1) row[2 + catIdx] = 1;
-          row[12] = e.guardianName || '';
-          row[13] = e.guardianPhone || '';
-          row[14] = e.service || '';
+          row[14] = e.guardianName || '';
+          row[15] = e.guardianPhone || '';
+          row[16] = e.service || '';
         }
         aoa.push(row);
       }
@@ -1393,6 +1460,7 @@
         groupCounts['청년회'], '',
         groupCounts['은빛장년'], '',
         groupCounts['대학생'], '',
+        groupCounts['중고등부'], '',
         groupCounts['취학'], '',
         '', '', ''
       ]);
@@ -1428,9 +1496,13 @@
 
           let importedManager = state.manager;
           const importedEntries = [];
+          const hasMidHigh = rows.some(r => r.some(c => String(c).includes('중고등부') && !String(c).includes('접수')));
+          const catColCount = hasMidHigh ? 12 : 10;
+          const legacyCats = CATEGORIES.filter(c => c.group !== '중고등부');
+          const importCats = hasMidHigh ? CATEGORIES : legacyCats;
+          const guardCol = 2 + catColCount;
 
           rows.forEach(row => {
-            const rowStr = row.join(' ');
             const mgrIdx = row.findIndex(cell => String(cell).includes('담당자'));
             if (mgrIdx !== -1 && row[mgrIdx + 1]) {
               importedManager = String(row[mgrIdx + 1]).trim();
@@ -1440,10 +1512,10 @@
             if (/^\d+$/.test(firstCell) && String(row[1] || '').trim()) {
               let catId = 'adult_m';
               let hasCategoryMark = false;
-              for (let i = 0; i < CATEGORIES.length; i++) {
+              for (let i = 0; i < importCats.length; i++) {
                 const val = String(row[2 + i] || '').trim();
                 if (val && val !== '0') {
-                  catId = CATEGORIES[i].id;
+                  catId = importCats[i].id;
                   hasCategoryMark = true;
                   break;
                 }
@@ -1452,9 +1524,9 @@
                 id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 name: String(row[1]).trim(),
                 categoryId: catId,
-                guardianName: String(row[12] || '').trim(),
-                guardianPhone: String(row[13] || '').trim(),
-                service: String(row[14] || '').trim(),
+                guardianName: String(row[guardCol] || '').trim(),
+                guardianPhone: String(row[guardCol + 1] || '').trim(),
+                service: String(row[guardCol + 2] || '').trim(),
                 paid: hasCategoryMark
               });
             }
