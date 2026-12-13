@@ -643,8 +643,16 @@
         color: #334155;
       }
       #listTable tbody td.is-empty { display: none; }
-      #listTable tbody td.col-note {
+      #listTable tbody td.col-actions {
         order: 5;
+        white-space: nowrap;
+      }
+      #listTable tbody td.col-actions .btn-sm {
+        padding: 3px 7px;
+        font-size: 0.74rem;
+      }
+      #listTable tbody td.col-note {
+        order: 6;
         flex: 1;
         min-width: 0 !important;
       }
@@ -653,14 +661,6 @@
         max-width: 100%;
         padding: 3px 7px !important;
         font-size: 0.76rem !important;
-      }
-      #listTable tbody td.col-actions {
-        order: 6;
-        white-space: nowrap;
-      }
-      #listTable tbody td.col-actions .btn-sm {
-        padding: 3px 7px;
-        font-size: 0.74rem;
       }
     }
 
