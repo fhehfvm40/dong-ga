@@ -238,25 +238,44 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    .cat-groups {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    .cat-picker {
+      display: flex;
+      flex-direction: column;
       gap: 10px;
-    }
-    .cat-group-box {
+      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
-      background: #fafcff;
+      padding: 12px;
     }
-    .cat-group-header {
+    .cat-group-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .cat-group-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .group-pill {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.84rem;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 10px;
+      font-size: 0.9rem;
       font-weight: 700;
-      margin-bottom: 8px;
-      color: #1e293b;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .group-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .group-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
     }
     .fee-tag {
       font-size: 0.75rem;
@@ -265,29 +284,59 @@
       padding: 2px 7px;
       border-radius: 999px;
       font-weight: 700;
+      white-space: nowrap;
+    }
+    .group-pill.active .fee-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .cat-sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
     }
     .cat-btn-row {
-      display: grid;
+      display: inline-grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      min-width: 180px;
     }
     .cat-btn {
-      padding: 8px 6px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 8px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
-      color: #334155;
-      transition: all 0.12s;
+      color: #475569;
+      transition: all 0.15s;
+      white-space: nowrap;
     }
-    .cat-btn:hover { border-color: var(--primary); color: var(--primary); }
     .cat-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+    .selected-fee-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #475569;
+      font-weight: 600;
+    }
+    .selected-fee-summary strong {
+      font-size: 1rem;
+      color: var(--primary);
+      font-weight: 800;
     }
 
     .quick-tags {
@@ -693,7 +742,7 @@
 
           <div class="field full">
             <label>접수 구분 및 접수비 선택 <span style="color:var(--danger);">*</span></label>
-            <div class="cat-groups" id="categorySelector"></div>
+            <div class="cat-picker" id="categorySelector"></div>
             <div class="guardian-alert" id="guardianAlert">
               안내: 취학 어린이 및 보호자가 필요한 노약자는 아래 보호자 성명과 연락처를 함께 기입해 주세요.
             </div>
@@ -955,23 +1004,36 @@
     }
 
     function renderCategorySelector() {
+      const currentCat = getCategory(selectedCategoryId);
+      const currentGroup = GROUPS.find(g => g.name === currentCat.group) || GROUPS[0];
       const container = document.getElementById('categorySelector');
-      container.innerHTML = GROUPS.map(g => {
-        const btns = g.subs.map(id => {
-          const cat = CATEGORIES.find(c => c.id === id);
-          const active = selectedCategoryId === cat.id ? 'active' : '';
-          return `<button type="button" class="cat-btn ${active}" onclick="selectCategory('${cat.id}')">${cat.sub}</button>`;
-        }).join('');
+
+      const groupButtons = GROUPS.map(g => {
+        const active = g.name === currentGroup.name ? 'active' : '';
         return `
-          <div class="cat-group-box">
-            <div class="cat-group-header">
-              <span>${g.name}</span>
-              <span class="fee-tag">${g.feeLabel}</span>
-            </div>
-            <div class="cat-btn-row">${btns}</div>
-          </div>
+          <button type="button" class="group-pill ${active}" onclick="selectGroup('${g.name}')">
+            <span>${g.name}</span>
+            <span class="fee-tag">${g.feeLabel}</span>
+          </button>
         `;
       }).join('');
+
+      const subButtons = currentGroup.subs.map(id => {
+        const cat = CATEGORIES.find(c => c.id === id);
+        const active = selectedCategoryId === cat.id ? 'active' : '';
+        return `<button type="button" class="cat-btn ${active}" onclick="selectCategory('${cat.id}')">${cat.sub}</button>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="cat-group-grid">${groupButtons}</div>
+        <div class="cat-sub-bar">
+          <div class="cat-btn-row">${subButtons}</div>
+          <div class="selected-fee-summary">
+            <span>${currentCat.group} · ${currentCat.sub}</span>
+            <strong>${currentCat.fee.toLocaleString()}원</strong>
+          </div>
+        </div>
+      `;
 
       const alertEl = document.getElementById('guardianAlert');
       if (selectedCategoryId.startsWith('elem_') || selectedCategoryId.startsWith('silver_')) {
@@ -979,6 +1041,15 @@
       } else {
         alertEl.classList.remove('show');
       }
+    }
+
+    function selectGroup(groupName) {
+      const currentCat = getCategory(selectedCategoryId);
+      const prevGroup = GROUPS.find(g => g.name === currentCat.group) || GROUPS[0];
+      const subIdx = Math.max(0, prevGroup.subs.indexOf(selectedCategoryId));
+      const nextGroup = GROUPS.find(g => g.name === groupName) || GROUPS[0];
+      selectedCategoryId = nextGroup.subs[subIdx] || nextGroup.subs[0];
+      renderCategorySelector();
     }
 
     function selectCategory(id) {
