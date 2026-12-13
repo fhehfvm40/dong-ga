@@ -578,11 +578,12 @@
       #listTable { min-width: 0; }
       #listTable thead { display: none; }
       #listTable tbody tr {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 8px 10px;
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        padding: 14px 12px;
+        justify-content: space-between;
+        gap: 6px 8px;
+        padding: 9px 10px;
         border-bottom: 1px solid var(--border);
         background: #fff;
       }
@@ -595,31 +596,43 @@
       }
       #listTable tbody td.col-num { display: none; }
       #listTable tbody td.col-name {
-        grid-column: 1;
-        grid-row: 1;
-        font-size: 1.05rem;
+        order: 1;
+        font-size: 0.96rem;
         white-space: nowrap;
       }
       .m-num {
         display: inline;
         color: var(--muted);
         font-weight: 700;
-        font-size: 0.9rem;
-        margin-right: 4px;
-      }
-      #listTable tbody td.col-fee {
-        grid-column: 2;
-        grid-row: 1;
-        justify-self: end;
+        font-size: 0.84rem;
+        margin-right: 3px;
       }
       #listTable tbody td.col-cat {
-        grid-column: 1 / -1;
+        order: 2;
+        margin-right: auto;
+      }
+      #listTable tbody td.col-cat .badge-cat {
+        padding: 2px 7px;
+        font-size: 0.72rem;
+      }
+      #listTable tbody td.col-fee {
+        order: 3;
+      }
+      #listTable tbody td.col-fee .fee-check {
+        padding: 2px 8px;
+        font-size: 0.78rem;
+        gap: 4px;
+      }
+      #listTable tbody td.col-fee .fee-check input {
+        width: 14px;
+        height: 14px;
       }
       #listTable tbody td.col-gname,
       #listTable tbody td.col-gphone,
       #listTable tbody td.col-service {
-        grid-column: 1 / -1;
-        font-size: 0.84rem;
+        order: 4;
+        flex-basis: 100%;
+        font-size: 0.78rem;
         color: #475569;
       }
       #listTable tbody td.col-gname::before,
@@ -631,23 +644,23 @@
       }
       #listTable tbody td.is-empty { display: none; }
       #listTable tbody td.col-note {
-        grid-column: 1;
+        order: 5;
+        flex: 1;
         min-width: 0 !important;
       }
       #listTable tbody td.col-note input {
-        width: 135px !important;
+        width: 125px !important;
         max-width: 100%;
         padding: 3px 7px !important;
-        font-size: 0.78rem !important;
+        font-size: 0.76rem !important;
       }
       #listTable tbody td.col-actions {
-        grid-column: 2;
-        justify-self: end;
+        order: 6;
         white-space: nowrap;
       }
       #listTable tbody td.col-actions .btn-sm {
-        padding: 4px 8px;
-        font-size: 0.76rem;
+        padding: 3px 7px;
+        font-size: 0.74rem;
       }
     }
 
